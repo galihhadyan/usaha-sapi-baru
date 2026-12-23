@@ -44,6 +44,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 subtitle: Text('• Catat berat sapi secara berkala\n• Pisahkan sapi sakit dari kawanan\n• Pantau saldo pakan & pengeluaran', style: TextStyle(color: Color(0xFFB0BDB6))),
               ),
             ]),
+            const SizedBox(height: 12),
+            _card([
+              ListTile(
+                leading: const Icon(Icons.logout, color: Color(0xFFE57373)),
+                title: const Text('Keluar Akun', style: TextStyle(color: Color(0xFFE57373), fontWeight: FontWeight.w600)),
+                subtitle: Text(
+                  store.currentUser != null
+                      ? '${store.currentUser} • ${store.useSupabase ? 'Cloud (Supabase)' : 'Mode Lokal'}'
+                      : 'Kembali ke halaman login',
+                  style: const TextStyle(color: Color(0xFFB0BDB6)),
+                ),
+                trailing: const Icon(Icons.chevron_right, color: Color(0xFFE57373)),
+                onTap: () => _confirmLogout(store),
+              ),
+            ]),
           ],
         );
       },
@@ -62,6 +77,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
         trailing: const Icon(Icons.edit, size: 18, color: Color(0xFFB0BDB6)),
         onTap: onTap,
       );
+
+  Future<void> _confirmLogout(AppStore store) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Keluar dari Aplikasi?'),
+        content: const Text('Anda akan kembali ke halaman login.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Batal')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD32F2F)),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Keluar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await store.logout();
+    }
+  }
 
   Future<void> _edit(String label, String initial, ValueChanged<String> onSave) async {
     final c = TextEditingController(text: initial);

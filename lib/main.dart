@@ -3,6 +3,7 @@ import 'data/app_store.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/cattle_screen.dart';
 import 'screens/finance_screen.dart';
+import 'screens/login_screen.dart';
 import 'screens/profile_screen.dart';
 
 const kBgImageUrl =
@@ -54,7 +55,12 @@ class SapiBaruApp extends StatelessWidget {
           enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF3A3A3A))),
         ),
       ),
-      home: const HomeShell(),
+      home: AnimatedBuilder(
+        animation: AppStore.instance,
+        builder: (context, _) => AppStore.instance.isLoggedIn
+            ? const HomeShell()
+            : const LoginScreen(bgImageUrl: kBgImageUrl),
+      ),
     );
   }
 }
@@ -81,7 +87,6 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBody: true,
       appBar: AppBar(
         title: Text(_titles[_index], style: const TextStyle(fontWeight: FontWeight.w800)),
       ),

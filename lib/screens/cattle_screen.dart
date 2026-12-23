@@ -44,7 +44,7 @@ class _CattleScreenState extends State<CattleScreen> {
                 child: list.isEmpty
                     ? const Center(child: Text('Belum ada data sapi.'))
                     : ListView.separated(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
                         itemCount: list.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 10),
                         itemBuilder: (context, i) => _cowCard(context, list[i]),
