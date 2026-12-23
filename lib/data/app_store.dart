@@ -69,7 +69,11 @@ class AppStore extends ChangeNotifier {
         farmName = p['farm_name']?.toString() ?? farmName;
         ownerName = p['owner_name']?.toString() ?? ownerName;
         location = p['location']?.toString() ?? location;
-      } else {
+      }
+
+      if (cows.isEmpty && txs.isEmpty) {
+        await _seedToSupabase();
+      } else if ((profileRows as List).isEmpty) {
         await _db.from('profile').upsert({
           'id': 1,
           'farm_name': farmName,
@@ -82,6 +86,18 @@ class AppStore extends ChangeNotifier {
       if (cows.isEmpty && txs.isEmpty) _loadSeed();
     }
     notifyListeners();
+  }
+
+  Future<void> _seedToSupabase() async {
+    _loadSeed();
+    await _db.from('cows').upsert(cows.map((c) => c.toMap()).toList());
+    await _db.from('transactions').upsert(txs.map((t) => t.toMap()).toList());
+    await _db.from('profile').upsert({
+      'id': 1,
+      'farm_name': farmName,
+      'owner_name': ownerName,
+      'location': location,
+    });
   }
 
   void updateProfile({String? farmName, String? ownerName, String? location}) {
